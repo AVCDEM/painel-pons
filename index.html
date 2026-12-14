@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<title>Painel</title>
+<style>
+:root{--bg:#000;--card:#0f0f0f;--ln:#262626;--ink:#f2f2f2;--mut:#8a8a8a;--gr:#ccff00;--rd:#ff5a4f;--am:#ffb020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px 16px 48px;max-width:680px;margin-inline:auto}
+h1{font-size:26px;line-height:1.1;margin:4px 0 2px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700;margin:0 0 10px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin:14px 0 18px}
+.tabs button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--mut);font:700 16px system-ui,sans-serif}
+.tabs button[aria-selected=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px;margin-bottom:14px}
+textarea{width:100%;font:16px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--card);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:14px;resize:none;height:76px}
+textarea:focus{outline:2px solid var(--gr);border-color:transparent}
+.bt{display:flex;gap:10px;margin:12px 0 14px}
+.bt button,.act{flex:1;min-height:50px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:600 16px system-ui,sans-serif;cursor:pointer}
+button.pr{background:var(--gr);color:#000;border:0}
+button:disabled{opacity:.45}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.prog{height:6px;background:var(--ln);border-radius:3px;overflow:hidden;display:none;margin-top:4px}
+.prog i{display:block;height:100%;width:0;background:var(--gr);transition:width .2s}
+.st{color:var(--mut);font-size:14px;margin:8px 0 0;min-height:21px}
+.ver{border-radius:16px;padding:18px;margin-bottom:14px;color:#000}
+.ver .v{font-size:30px;font-weight:800;line-height:1.05}
+.ver .e{font-size:15px;margin-top:8px}
+.OPERAR{background:var(--gr)}.FORA{background:var(--rd)}
+.fl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:17px}
+.fl dt{color:var(--mut)}.fl dd{margin:0;font-weight:700}
+.nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.nums div{flex:1 1 120px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.nums b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.nums span{font-size:12px;color:var(--mut)}
+.term{width:100%;border-collapse:collapse;font-size:15px}
+.term td{padding:8px 0;border-bottom:1px solid var(--ln);vertical-align:middle}
+.term td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
+.barra{height:8px;background:var(--ln);border-radius:4px;position:relative;margin-top:6px}
+.barra i{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:var(--gr)}
+.barra s{position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--mut)}
+.mov{font-size:22px;font-weight:800;margin:2px 0 10px}
+.lin{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.lin .t{color:var(--mut);white-space:nowrap}
+.pos{color:var(--gr)}.neg{color:var(--rd)}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:10px}
+.res{border-radius:16px;padding:20px;margin-top:16px;display:none;color:#000}
+.res .v{font-size:32px;font-weight:800;line-height:1.05}
+.res .n{font-size:17px;margin-top:6px}
+.res .e{font-size:14px;margin-top:10px;opacity:.85}
+.LIMPO{background:var(--gr)}.ATENCAO{background:var(--am)}.PERIGO{background:var(--rd)}
+.ws{margin-top:14px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.hi h2{margin:26px 0 8px}
+.hi div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.tag{font-weight:800}.tag.LIMPO{color:var(--gr);background:none}.tag.ATENCAO{color:var(--am);background:none}.tag.PERIGO{color:var(--rd);background:none}
+.ft{color:var(--mut);font-size:13px;margin-top:22px}
+.aviso{border:1px solid var(--am);color:var(--am);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px;display:none}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>Painel Pons</h1>
+<p class="sub" id="sub"></p>
+<div class="tabs" role="tablist"><button role="tab" id="tb1" aria-selected="true">Hoje</button><button role="tab" id="tb2" aria-selected="false">Gangue</button></div>
+
+<section id="pHoje">
+  <div class="aviso" id="velho"></div>
+  <button class="act pr" id="calc" type="button" style="width:100%">Calcular agora</button>
+  <div class="prog" id="prog1"><i id="bar1"></i></div>
+  <p class="st" id="st1"></p>
+  <div id="saida" hidden>
+    <div class="ver" id="ver"><div class="v" id="vv"></div><div class="e" id="ve"></div></div>
+    <div class="card"><h2>Filtro do dia (aba Trending)</h2><dl class="fl" id="filt"></dl>
+      <div class="nums" id="fnum"></div>
+      <details><summary>Os 8 dias parecidos e como esse filtro foi em cada um</summary><div id="vizl"></div></details>
+    </div>
+    <div class="card"><h2>Termômetro · 00:00 até <span id="hc"></span></h2><div class="mov" id="mov"></div>
+      <table class="term" id="term"></table>
+      <p class="ft" style="margin-top:10px">Traço = mediana dos últimos dias no mesmo horário. Marca verde = hoje. Mais à direita = mais movimento que o normal.</p>
+    </div>
+    <div class="card"><h2>Hoje ao longo do dia</h2><div id="linha"></div></div>
+  </div>
+  <p class="ft" id="nota"></p>
+</section>
+
+<section id="pGang" hidden>
+  <p class="sub" id="gsub"></p>
+  <textarea id="ca" placeholder="Cole o contrato da moeda (0x...)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <div class="bt"><button id="cola" type="button">Colar</button><button id="vai" class="pr" type="button">Verificar</button></div>
+  <div class="prog" id="prog"><i id="bar"></i></div>
+  <p class="st" id="st"></p>
+  <div class="res" id="res"><div class="v" id="rv"></div><div class="n" id="rn"></div><div class="e" id="re"></div><div class="ws" id="rw"></div></div>
+  <div class="hi" id="hi"></div>
+  <p class="ft">O veredito usa só a lista do grupo de despejo, não olha MC nem idade. PERIGO = 6+ carteiras do grupo ou 5%+ do supply; ATENÇÃO = 3+ ou 2%+. "Limpa" não quer dizer que vai subir.</p>
+</section>
+
+<script src="dados.js"></script>
+<script>
+{
+const D=window.DADOS;
+const RPCS=[["https://robinhood.daybreak-rpc.network",2000],["https://4663.rpc.thirdweb.com",1000]];
+const T_TRF="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+const T_LANC="0x8d4aad4953d0ca700d468f3753aa14432d1b35b43ec6409f051fb6aa43a89607",T_BUY="0xec36bf571f136799e8dc0b0b8bea4b04d8bd3d43de838aab0d5fc21d4cbfc455",T_SELL="0x8113d738abdcb6b38357e9d53a54a7157861a09031b453651f0fe7fe151f59df",T_LI="0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331",T_POOL="0x01bf263a1db1652580721573296e1a1fa70b3d4c87f61d02a69c4e1109d2d573",T_SWAP="0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f";
+const FACTORY="0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e",V3FAB="0x134216de473810945cd63d6c874e7a5c42e64ced",HOOK3="0xb496109611aafb4f4b3792fff19f7bc80e5d65cc",PM="0x8366a39cc670b4001a1121b8f6a443a643e40951";
+const ZERO="0x"+"0".repeat(40),SUP=1e9,BPS=9.56,VQ=1.68,LOTE=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const a40=t=>"0x"+t.slice(-40).toLowerCase();
+const pct=x=>(x>=0?"+":"")+(x*100).toFixed(1)+"%";
+const hhmm=h=>String(Math.floor(h)).padStart(2,"0")+":"+String(Math.round(h%1*60)).padStart(2,"0");
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
+async function rpc(m,p){
+  for(let t=0;t<8;t++){const [u]=RPCS[t%2];
+    try{const j=await post(u,{jsonrpc:"2.0",id:1,method:m,params:p});if(j.error)throw new Error(j.error.message);return j.result}catch(e){await sleep(600*(t+1))}}
+  throw new Error("a chain não respondeu");
+}
+const comBlocos=(f,a,z)=>Object.assign({},f,{fromBlock:"0x"+a.toString(16),toBlock:"0x"+z.toString(16)});
+async function faixa(f,a,z){
+  for(let t=0;t<8;t++){const [u,mx]=RPCS[t%2];
+    if(z-a+1>mx){const m=a+mx-1;return (await faixa(f,a,m)).concat(await faixa(f,m+1,z))}
+    try{const j=await post(u,{jsonrpc:"2.0",id:1,method:"eth_getLogs",params:[comBlocos(f,a,z)]});
+      if(j.error){if(z>a&&/more than|exceed|too large|response size|limit/i.test(j.error.message)){const m=(a+z)>>1;return (await faixa(f,a,m)).concat(await faixa(f,m+1,z))}throw new Error(j.error.message)}
+      return j.result}catch(e){await sleep(600*(t+1))}}
+  throw new Error("a chain não respondeu");
+}
+async function lote(f,jan,ri=0){              // varias janelas num pedido so; se a RPC pedir calma, espera e tenta de novo
+  const body=JSON.stringify(jan.map(([a,z],i)=>({jsonrpc:"2.0",id:i,method:"eth_getLogs",params:[comBlocos(f,a,z)]})));
+  for(let t=0;t<6;t++){
+    try{const r=await fetch(RPCS[ri][0],{method:"POST",headers:{"Content-Type":"application/json"},body});
+      if(r.status===429){await sleep(1500*(t+1));continue}
+      if(!r.ok)throw new Error("http "+r.status);
+      const j=await r.json();if(!Array.isArray(j))throw 0;
+      const res=new Map(j.map(x=>[x.id,x]));const out=[];
+      for(let i=0;i<jan.length;i++){const x=res.get(i);if(x&&x.result)out.push(...x.result);else out.push(...await faixa(f,jan[i][0],jan[i][1]))}
+      return out}catch(e){await sleep(1000*(t+1))}}
+  const out=[];for(const [a,z] of jan)out.push(...await faixa(f,a,z));return out;
+}
+const RITMO=[6,2];                             // pedidos por segundo que cada RPC gratis aguenta sem recusar
+async function logs(f,a,z,prog,nl=LOTE){       // duas filas: daybreak (lotes de janelas de 2000) e thirdweb (2 x 1000)
+  const W=[];for(let x=a;x<=z;x+=2000)W.push([x,Math.min(x+1999,z)]);
+  const out=[];let i=0;
+  async function fila(ri){
+    while(i<W.length){
+      let jan,n;
+      if(ri===0){jan=W.slice(i,i+nl);i+=jan.length;n=jan.length}
+      else{const [x,y]=W[i++];jan=y-x>=1000?[[x,x+999],[x+1000,y]]:[[x,y]];n=1}
+      const t=Date.now();
+      out.push(...await lote(f,jan,ri));
+      prog&&prog(n,W.length);
+      await sleep(Math.max(0,jan.length*1000/RITMO[ri]-(Date.now()-t)));
+    }
+  }
+  await Promise.all([fila(0),fila(1)]);
+  return out;
+}
+const pal=(d,i)=>BigInt("0x"+d.slice(2+64*i,2+64*(i+1)));
+const eth=v=>Number(v)/1e18;
+
+/* ---------------- HOJE ---------------- */
+const BRT=-3*3600;
+function agoraBRT(){                         // ?dia=AAAA-MM-DD&hora=HH:MM simula outro momento (teste)
+  const q=new URLSearchParams(location.search);
+  if(q.get("dia")){const [h,m]=(q.get("hora")||"23:59").split(":").map(Number);
+    const z=Date.parse(q.get("dia")+"T00:00:00Z")/1000-BRT;return {z,h:h+m/60,teste:true,dia:q.get("dia")}}
+  const s=Date.now()/1000,zb=Math.floor((s+BRT)/86400)*86400-BRT;
+  return {z:zb,h:(s-zb)/3600,teste:false,dia:new Date((zb-BRT)*1000).toISOString().slice(0,10)};
+}
+async function tsBloco(b){return parseInt((await rpc("eth_getBlockByNumber",["0x"+b.toString(16),false])).timestamp,16)}
+async function blocoEm(ts,cab,tsCab){
+  let b=Math.min(cab,cab-Math.round((tsCab-ts)*BPS));
+  for(let i=0;i<5;i++){const t=await tsBloco(b);const nb=Math.min(cab,b-Math.round((t-ts)*BPS));if(Math.abs(nb-b)<3)return nb;b=nb}
+  return b;
+}
+async function medidas(z,corte,st){
+  const a=z-(D.antes||0),b=z+corte*3600;
+  const cab=parseInt(await rpc("eth_blockNumber",[]),16),tsCab=await tsBloco(cab);
+  if(b>tsCab+60) throw new Error("ainda não chegou "+hhmm(corte));
+  const bA=Math.max(0,await blocoEm(a,cab,tsCab)-60),bB=Math.min(cab,await blocoEm(b,cab,tsCab)+60);
+  const ancora=[[bA,await tsBloco(bA)],[bB,await tsBloco(bB)],[cab,tsCab]];
+  const tsDe=l=>l._ts;
+  function poeTs(ls){                        // a thirdweb devolve blockTimestamp = 0: estima pelos blocos vizinhos que tem horario
+    const k=ancora.slice();
+    for(const l of ls){const t=parseInt(l.blockTimestamp||"0x0",16);l._bn=parseInt(l.blockNumber,16);if(t>0){l._ts=t;k.push([l._bn,t])}}
+    k.sort((x,y)=>x[0]-y[0]);
+    for(const l of ls){if(l._ts)continue;
+      let lo=0,hi=k.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(k[m][0]<=l._bn)lo=m;else hi=m}
+      const [b0,t0]=k[lo],[b1,t1]=k[hi];l._ts=b1>b0?t0+(t1-t0)*(l._bn-b0)/(b1-b0):t0+(l._bn-b0)/BPS}
+    return ls;
+  }
+  let feito=0;const tot=Math.ceil((bB-bA+1)/2000)*2;   // passada 1 (eventos) + passada 2 (swaps V3)
+  const prog=n=>{feito+=n;$("bar1").style.width=Math.min(97,feito/tot*100)+"%";st(`lendo a chain... ${Math.min(100,Math.round(feito/tot*100))}%`)};
+  const ev=poeTs(await logs({topics:[[T_LANC,T_BUY,T_SELL,T_LI,T_POOL]]},bA,bB,prog));
+  const curvas=new Map(),v3=new Map(),pools=new Map(),trs=[];
+  for(const l of ev){const t0=l.topics[0],ad=l.address.toLowerCase(),ts=tsDe(l);
+    if(t0===T_LANC&&ad===FACTORY){if(a40(l.data.slice(0,66))===ZERO&&ts>=a)curvas.set(a40(l.topics[2]),{ts0:ts,tr:[]})}
+    else if(t0===T_LI&&ad===V3FAB){if(a40(l.topics[3])===ZERO&&ts>=a)v3.set(a40(l.topics[1]),ts)}
+    else if(t0===T_POOL&&ad===HOOK3){pools.set(l.topics[1].toLowerCase(),a40(l.data.slice(0,66)))}
+    else if(t0===T_BUY||t0===T_SELL)trs.push([ad,l,ts])}
+  for(const [ad,l,ts] of trs){const c=curvas.get(ad);if(!c)continue;
+    const dq=l.topics[0]===T_BUY?eth(pal(l.data,0))-eth(pal(l.data,2))-eth(pal(l.data,3)):-(eth(pal(l.data,1))+eth(pal(l.data,2))+eth(pal(l.data,3)));
+    c.tr.push([parseInt(l.blockNumber,16),parseInt(l.transactionIndex,16),parseInt(l.logIndex,16),ts,dq])}
+  const meus=[...pools].filter(([p,t])=>v3.has(t));
+  const sw=new Map(meus.map(([p])=>[p,[]]));
+  const nGr=Math.max(1,Math.ceil(meus.length/300));
+  for(let i=0;i<meus.length;i+=300){
+    const ids=meus.slice(i,i+300).map(([p])=>p);
+    const nl=Math.max(1,Math.min(10,Math.floor(200000/(ids.length*70+400))));
+    const ls=poeTs(await logs({address:PM,topics:[T_SWAP,ids]},bA,bB,n=>prog(n/nGr),nl));
+    for(const l of ls){const s=Number(pal(l.data,2));if(!(s>0))continue;
+      sw.get(l.topics[1].toLowerCase()).push([parseInt(l.blockNumber,16),parseInt(l.transactionIndex,16),parseInt(l.logIndex,16),tsDe(l),Math.abs(eth(BigInt.asIntN(256,pal(l.data,0)))),2**192/(s*s)*1e9])}
+  }
+  const m={lanc:0,trades:0,vol:0,p4:0,p8:0};
+  const conta=(ts0,L,mcDe)=>{
+    if(ts0>=z&&ts0<b)m.lanc++;
+    L.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
+    let c4=0,c8=0;
+    for(let i=0;i<L.length;i++){const t=L[i][3],id=t-ts0,mc=mcDe(i);
+      if(t>=z&&t<b&&id>=0&&id<D.nova){m.trades++;m.vol+=L[i][4]}
+      if(!c4&&mc>=D.t1)c4=id<D.nova?t:-1;if(!c8&&mc>=D.t2)c8=id<D.nova?t:-1}
+    if(c4>=z&&c4<b)m.p4++;if(c8>=z&&c8<b)m.p8++;
+  };
+  for(const c of curvas.values()){let x=VQ;const L=c.tr.map(r=>r);L.sort((p,q)=>p[0]-q[0]||p[1]-q[1]||p[2]-q[2]);
+    const mcs=L.map(r=>{x+=r[4];return x*x/VQ});
+    conta(c.ts0,L.map(r=>[r[0],r[1],r[2],r[3],Math.abs(r[4])]),i=>mcs[i])}
+  for(const [p,t] of meus){const L=sw.get(p);L.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);conta(v3.get(t),L,i=>L[i][5])}
+  m.vol=Math.round(m.vol*100)/100;
+  return m;
+}
+function rankPct(col){                           // igual ao pandas rank(pct=True), empates pela media
+  const n=col.length,o=col.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=new Array(n);
+  for(let i=0;i<n;){let j=i;while(j+1<n&&o[j+1][0]===o[i][0])j++;const rk=(i+j)/2+1;for(let k=i;k<=j;k++)r[o[k][1]]=rk/n;i=j+1}
+  return r;
+}
+function escolhe(corte,hoje,diaLim){
+  const F=D.medidas[String(corte)],nd=D.dias.filter(d=>d<diaLim).length;
+  const linhas=F.slice(0,nd).concat([D.feats.map(k=>hoje[k])]);
+  const cols=D.feats.map((_,j)=>rankPct(linhas.map(l=>l[j])));
+  const Z=linhas.map((_,i)=>cols.map(c=>c[i]));
+  const dist=Z.slice(0,nd).map((zz,i)=>[Math.hypot(...zz.map((v,j)=>v-Z[nd][j])),i]).sort((x,y)=>x[0]-y[0]);
+  const viz=dist.slice(0,D.k).map(x=>x[1]),vs=new Set(viz);
+  const nc=D.filtros.length,S=new Float64Array(nc),N=new Float64Array(nc),A=new Float64Array(nc),G=new Float64Array(nc),porDia=new Map();
+  for(const [k,i,n,s,ac,g] of D.res[String(corte)]){if(!vs.has(i))continue;S[k]+=s;N[k]+=n;A[k]+=ac;G[k]+=g;porDia.set(k+"_"+i,[n,s])}
+  let best=0,nb=-Infinity;for(let k=0;k<nc;k++){const nota=N[k]>=3?S[k]/(N[k]+D.prior):-9;if(nota>nb){nb=nota;best=k}}
+  const jov=D.filtros.findIndex(c=>c.idade===3&&c.imax===30&&c.hold===50&&c.mc===15&&c.vol===0.5&&!c.lim);
+  const pctHoje=D.feats.map((_,j)=>cols[j][nd]);
+  const med=D.feats.map((_,j)=>{const v=F.slice(0,nd).map(l=>l[j]).sort((x,y)=>x-y);return v[Math.floor(v.length/2)]});
+  return {k:best,nota:nb,n:N[best],s:S[best],a:A[best],g:G[best],viz,porDia,jov:{n:N[jov],s:S[jov],g:G[jov]},pctHoje,med,nd};
+}
+function linhasFiltro(c){
+  const age=c.imax>=2880?`${c.idade} min ou mais`:c.imax>=360?`${c.idade} min a ${c.imax/60} h`:`${c.idade} a ${c.imax} min`;
+  return [["Age",age],["Holders",`${c.hold} ou mais`],["Market cap",c.mc>=1e8?"sem limite":`até $${c.mc}K`],
+    ["Volume 1h",c.vol>=1?`$${c.vol}K ou mais`:`$${c.vol*1000} ou mais`],["TXs 1h","20 ou mais"],["Dev holding","até 5%"],
+    ["Gangue",c.lim?"só entrar se der LIMPO":"checar antes de entrar"]];
+}
+const NOMES={lanc:"Lançamentos",trades:"Trades em moedas novas",vol:"ETH negociado (moedas novas)",p4:"Moedas que passaram de MC 4 ETH",p8:"Moedas que passaram de MC 8 ETH"};
+let HIST={};try{HIST=JSON.parse(localStorage.getItem("painel_dia")||"{}")}catch(e){}
+function desenhaLinha(dia){
+  const L=HIST[dia]||{};const ks=Object.keys(L).map(Number).sort((x,y)=>x-y);
+  if(!ks.length){$("linha").innerHTML='<p class="st">Nada guardado ainda hoje neste navegador.</p>';return}
+  let ant=null;
+  $("linha").innerHTML=ks.map(k=>{const r=L[k];let tend="";
+    if(ant){tend=r.filtro===ant.filtro?(r.nota>ant.nota+0.01?" · melhorou":r.nota<ant.nota-0.01?" · piorou":" · manteve"):" · mudou o filtro"}
+    ant=r;
+    return `<div class="lin"><span><b>${esc(hhmm(k))}</b> · ${r.op?'<span class="pos">operar</span>':'<span class="neg">ficar de fora</span>'} · ${esc(r.resumo)}${esc(tend)}</span><span class="t">${esc(r.mov)}</span></div>`}).join("");
+}
+function mostraDia(corte,hoje,E,dia){
+  const c=D.filtros[E.k],op=E.nota>0;
+  $("saida").hidden=false;
+  $("ver").className="ver "+(op?"OPERAR":"FORA");
+  $("vv").textContent=op?"Dá para operar, com cuidado":"Dia para ficar de fora";
+  $("ve").textContent=op?`O filtro abaixo foi positivo nos ${D.k} dias que começaram mais parecido com hoje.`:`Nenhum filtro ficou positivo nos ${D.k} dias que começaram parecido com hoje. Abaixo, o menos ruim.`;
+  $("filt").innerHTML=linhasFiltro(c).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+  const ev=E.n?E.s/E.n:0;
+  $("fnum").innerHTML=[[E.n,"entradas nos dias parecidos"],[(E.n?E.a/E.n*100:0).toFixed(0)+"%","bateram +40%"],[(E.n?E.g/E.n*100:0).toFixed(0)+"%","despejaram"],[pct(ev),"resultado médio por entrada"]]
+    .map(([v,t])=>`<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("");
+  $("vizl").innerHTML=E.viz.map(i=>{const x=E.porDia.get(E.k+"_"+i);const d=new Date(D.dias[i]+"T12:00:00Z");
+    return `<div class="lin"><span>${d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"UTC"})}</span><span>${x?`${x[0]} entradas · <span class="${x[1]>=0?"pos":"neg"}">${pct(x[1]/x[0])}</span>`:"nenhuma entrada"}</span></div>`}).join("")
+    +`<p class="ft">Para comparar, o filtro fixo de moeda nova (3 a 30 min, 50+ holders, MC até $15K) deu ${E.jov.n?pct(E.jov.s/E.jov.n):"--"} por entrada nesses mesmos dias (${E.jov.n} entradas).</p>`;
+  $("hc").textContent=hhmm(corte);
+  const pm=(E.pctHoje[1]+E.pctHoje[2]+E.pctHoje[3])/3,mov=pm>=0.67?"Movimento alto":pm<=0.33?"Movimento baixo":"Movimento normal";
+  $("mov").textContent=mov;
+  $("term").innerHTML=D.feats.map((f,j)=>{const p=E.pctHoje[j];
+    return `<tr><td>${esc(NOMES[f])}<div class="barra"><s></s><i style="left:calc(${(p*100).toFixed(0)}% - 2px)"></i></div></td><td class="n"><b>${esc(f==="vol"?hoje[f].toFixed(1):hoje[f])}</b><br><span class="st">normal ${esc(f==="vol"?E.med[j].toFixed(1):E.med[j])}</span></td></tr>`}).join("");
+  const resumo=`${linhasFiltro(c)[0][1]}, ${c.hold}+ holders${c.mc<1e8?", MC até $"+c.mc+"K":""} (${pct(ev)})`;
+  HIST[dia]=HIST[dia]||{};HIST[dia][corte]={filtro:E.k,nota:E.nota,op,resumo,mov};
+  for(const d of Object.keys(HIST).sort().slice(0,-10))delete HIST[d];
+  try{localStorage.setItem("painel_dia",JSON.stringify(HIST))}catch(e){}
+  desenhaLinha(dia);
+}
+async function calcula(){
+  const ag=agoraBRT(),cortes=D.cortes.filter(c=>c<=ag.h);
+  $("calc").disabled=true;$("prog1").style.display="block";$("bar1").style.width="0";
+  const st=t=>$("st1").textContent=t;
+  try{
+    if(!cortes.length){st("O painel do dia abre às 07:30 (horário de Brasília). A aba Gangue funciona a qualquer hora.");desenhaLinha(ag.dia);return}
+    const corte=cortes[cortes.length-1];const t0=Date.now();
+    st("conectando...");
+    const hoje=await medidas(ag.z,corte,st);
+    const E=escolhe(corte,hoje,ag.dia);
+    mostraDia(corte,hoje,E,ag.dia);
+    const prox=D.cortes.find(c=>c>ag.h);
+    st(`calculado com a chain até ${hhmm(corte)} em ${((Date.now()-t0)/1000).toFixed(0)} s`+(prox?` · próxima atualização a partir das ${hhmm(prox)}`:"")+(ag.teste?" · MODO TESTE "+ag.dia:""));
+    window.__ULTIMO={corte,hoje,E};
+  }catch(e){st("Erro: "+e.message)}
+  finally{$("calc").disabled=false;$("prog1").style.display="none"}
+}
+{
+  const g=new Date(D.gerado*1000),ult=D.dias[D.dias.length-1];
+  $("sub").textContent=`Robinhood Chain · histórico de ${D.dias.length} dias até ${ult.slice(8)}/${ult.slice(5,7)} · só lê a chain`;
+  const idade=(Date.now()/1000-D.gerado)/86400;
+  if(idade>3){$("velho").style.display="block";$("velho").textContent=`O histórico foi gerado há ${Math.floor(idade)} dias. Rode o ATUALIZAR-SITE no notebook quando puder.`}
+  const v=D.valid["7.5"];
+  $("nota").textContent=`Como o filtro é escolhido: entre ${D.filtros.length} combinações, o que teve melhor resultado (do horário de agora até meia-noite) nos ${D.k} dias cuja manhã mais se parece com a de hoje. Testado dia a dia em ${v.dias} dias usando só o passado: ${pct(v.ev)} por entrada no horário das 07:30. Nenhum filtro é lucro garantido; é medição do passado, não recomendação. Regra medida: saída em +40% ou -35% em até 3 h, custo ~7%.`;
+  $("calc").addEventListener("click",calcula);
+  desenhaLinha(agoraBRT().dia);
+  calcula();
+}
+
+/* ---------------- GANGUE ---------------- */
+const G=D.G,INFRA=new Set(D.INFRA),MAXB=7*826000,PARG=2;
+$("gsub").textContent=`Lista com ${Object.keys(G).length} carteiras (${D.gper}). Cole o contrato e veja se o grupo de despejo está dentro.`;
+function filtroG(tok){return {address:[tok,FACTORY,V3FAB],topics:[[T_TRF,T_LANC,T_LI]]}}
+async function nome(tok){try{const r=(await rpc("eth_call",[{to:tok,data:"0x95d89b41"},"latest"])).slice(2);const n=parseInt(r.slice(64,128),16);return decodeURIComponent(r.slice(128,128+2*n).replace(/../g,"%$&"))}catch(e){return "?"}}
+async function verifica(tok){
+  const cab=parseInt(await rpc("eth_blockNumber",[]),16);const nm=nome(tok);
+  let topo=cab,ls=[],lanc=null,lido=0;$("prog").style.display="block";
+  while(!lanc&&lido<MAXB){
+    const tar=[];for(let p=0;p<PARG;p++){const jan=[];for(let i=0;i<LOTE;i++){const z=topo-2000*(p*LOTE+i);const a=z-1999;if(z>0)jan.push([a,z])}tar.push(lote(filtroG(tok),jan))}
+    for(const r of await Promise.all(tar))ls.push(...r);
+    topo-=2000*LOTE*PARG;lido=cab-topo;
+    lanc=ls.find(l=>(l.topics[0]===T_LANC||l.topics[0]===T_LI)&&a40(l.topics[1]||"")===tok)
+      ||ls.find(l=>l.topics[0]===T_TRF&&l.address.toLowerCase()===tok&&a40(l.topics[1])===ZERO&&Number(BigInt(l.data))/1e18>=0.3e9);
+    $("bar").style.width=Math.min(95,lanc?95:lido/MAXB*100*4)+"%";$("st").textContent=`lendo o histórico... ${(lido/BPS/3600).toFixed(1)} h para trás`;
+  }
+  $("bar").style.width="100%";
+  const fora=new Set(INFRA);fora.add(tok);
+  if(lanc&&lanc.address.toLowerCase()===FACTORY)fora.add(a40(lanc.topics[2]));
+  const tr=ls.filter(l=>l.topics[0]===T_TRF&&l.address.toLowerCase()===tok);
+  if(!tr.length)throw new Error("nenhuma transferência achada. É uma moeda da Pons?");
+  const bal=new Map();
+  for(const l of tr){const f=a40(l.topics[1]),t=a40(l.topics[2]),v=Number(BigInt(l.data))/1e18;if(f===ZERO&&v>=0.3e9)fora.add(t);bal.set(f,(bal.get(f)||0)-v);bal.set(t,(bal.get(t)||0)+v)}
+  const h=[...bal].filter(([w,v])=>!fora.has(w)&&v>1e-6*SUP).map(([w,v])=>[w,v/SUP*100]);
+  const dentro=h.filter(([w])=>w in G).map(([w,p])=>[w,p,G[w]]).sort((a,b)=>b[1]-a[1]);
+  const soma=dentro.reduce((s,x)=>s+x[1],0),n=dentro.length;
+  const rot=(n>=6||soma>=5)?"PERIGO":(n>=3||soma>=2)?"ATENCAO":"LIMPO";
+  return {tok,sim:await nm,rot,n,soma,holders:h.length,dentro,inc:!lanc,horas:lido/BPS/3600};
+}
+const TXT={PERIGO:"No teste, moedas assim despejaram 31 de 34 vezes.",ATENCAO:"O grupo está entrando ou saindo. Confira de novo em alguns minutos.",LIMPO:"Nenhum sinal desse grupo. Outros riscos continuam existindo."};
+const ROT={PERIGO:"PERIGO",ATENCAO:"ATENÇÃO",LIMPO:"LIMPO"};
+function mostra(r){const el=$("res");el.className="res "+r.rot;el.style.display="block";
+  $("rv").textContent=ROT[r.rot]+" · $"+r.sim;$("rn").textContent=`${r.n} carteira(s) do grupo seguram ${r.soma.toFixed(1)}% do supply · ${r.holders} holders`;
+  $("re").textContent=TXT[r.rot]+(r.inc?" (Não achei o lançamento em 7 dias: resultado pode estar incompleto.)":"");
+  $("rw").innerHTML=r.dentro.slice(0,8).map(([w,p,k])=>`${esc(w.slice(0,10))}… ${p.toFixed(1)}% · ${k} despejos`).join("<br>")+(r.n>8?`<br>… e mais ${r.n-8}`:"")}
+let hist=[];try{hist=JSON.parse(localStorage.getItem("gangue_hist")||"[]")}catch(e){}
+function desenhaHist(){$("hi").innerHTML=hist.length?"<h2>Últimas consultas</h2>"+hist.map(x=>`<div><span><b>$${esc(x.sim)}</b> <span class="tag ${esc(x.rot)}">${esc(ROT[x.rot]||x.rot)}</span> · ${esc(x.n)} cart. · ${esc(x.soma)}%</span><span class="st">${esc(x.h)}</span></div>`).join(""):""}
+desenhaHist();
+async function vai(){
+  const tok=$("ca").value.trim().toLowerCase().match(/0x[0-9a-f]{40}/)?.[0];
+  if(!tok){$("st").textContent="Isso não parece um contrato (0x + 40 caracteres).";return}
+  $("vai").disabled=true;$("res").style.display="none";$("bar").style.width="0";$("st").textContent="conectando...";const t0=Date.now();
+  try{const r=await verifica(tok);mostra(r);$("st").textContent=`pronto em ${((Date.now()-t0)/1000).toFixed(0)} s · ${r.horas.toFixed(1)} h de histórico lidas`;
+    const d=new Date();hist=[{sim:r.sim,rot:r.rot,n:r.n,soma:r.soma.toFixed(1),h:d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,15);
+    try{localStorage.setItem("gangue_hist",JSON.stringify(hist))}catch(e){}desenhaHist()}
+  catch(e){$("st").textContent="Erro: "+e.message}
+  $("vai").disabled=false;$("prog").style.display="none";
+}
+$("vai").addEventListener("click",vai);
+$("ca").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();vai()}});
+$("cola").addEventListener("click",async()=>{try{$("ca").value=(await navigator.clipboard.readText()).trim();vai()}catch(e){$("ca").focus();$("st").textContent="Clique na caixa e cole (Ctrl+V ou segurar o dedo)."}});
+
+window.__P={logs,lote,faixa,rpc,blocoEm,tsBloco,medidas};   // para conferencia (console)
+/* ---------------- abas ---------------- */
+function aba(n){$("tb1").setAttribute("aria-selected",n===1);$("tb2").setAttribute("aria-selected",n===2);$("pHoje").hidden=n!==1;$("pGang").hidden=n!==2;try{localStorage.setItem("painel_aba",n)}catch(e){}}
+$("tb1").addEventListener("click",()=>aba(1));$("tb2").addEventListener("click",()=>aba(2));
+if(location.hash==="#gangue")aba(2);
+}
+</script></body></html>
