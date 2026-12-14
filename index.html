@@ -31,7 +31,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ver{border-radius:16px;padding:18px;margin-bottom:14px;color:#000}
 .ver .v{font-size:30px;font-weight:800;line-height:1.05}
 .ver .e{font-size:15px;margin-top:8px}
-.OPERAR{background:var(--gr)}.FORA{background:var(--rd)}
+.OPERAR{background:var(--gr)}.FORA{background:var(--rd)}.EMPATE,.CURVA{background:var(--am)}.am{color:var(--am)}
 .fl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:17px}
 .fl dt{color:var(--mut)}.fl dd{margin:0;font-weight:700}
 .nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -248,7 +248,9 @@ function escolhe(corte,hoje,diaLim){
   const jov=D.filtros.findIndex(c=>c.idade===3&&c.imax===30&&c.hold===50&&c.mc===15&&c.vol===0.5&&!c.lim);
   const pctHoje=D.feats.map((_,j)=>cols[j][nd]);
   const med=D.feats.map((_,j)=>{const v=F.slice(0,nd).map(l=>l[j]).sort((x,y)=>x-y);return v[Math.floor(v.length/2)]});
-  return {k:best,nota:nb,n:N[best],s:S[best],a:A[best],g:G[best],viz,porDia,jov:{n:N[jov],s:S[jov],g:G[jov]},pctHoje,med,nd};
+  const acima=D.feats.filter((f,j)=>nd&&hoje[f]>Math.max(...F.slice(0,nd).map(l=>l[j]))).length;
+  const jt=D.feats.indexOf("trades"),vezes=nd?hoje.trades/Math.max(...F.slice(0,nd).map(l=>l[jt])):1;
+  return {acima,vezes,k:best,nota:nb,n:N[best],s:S[best],a:A[best],g:G[best],viz,porDia,jov:{n:N[jov],s:S[jov],g:G[jov]},pctHoje,med,nd};
 }
 function linhasFiltro(c){
   const age=c.imax>=2880?`${c.idade} min ou mais`:c.imax>=360?`${c.idade} min a ${c.imax/60} h`:`${c.idade} a ${c.imax} min`;
@@ -265,14 +267,19 @@ function desenhaLinha(dia){
   $("linha").innerHTML=ks.map(k=>{const r=L[k];let tend="";
     if(ant){tend=r.filtro===ant.filtro?(r.nota>ant.nota+0.01?" · melhorou":r.nota<ant.nota-0.01?" · piorou":" · manteve"):" · mudou o filtro"}
     ant=r;
-    return `<div class="lin"><span><b>${esc(hhmm(k))}</b> · ${r.op?'<span class="pos">operar</span>':'<span class="neg">ficar de fora</span>'} · ${esc(r.resumo)}${esc(tend)}</span><span class="t">${esc(r.mov)}</span></div>`}).join("");
+    return `<div class="lin"><span><b>${esc(hhmm(k))}</b> · ${r.rot?`<span class="${r.tipo==="OPERAR"?"pos":r.tipo==="FORA"?"neg":"am"}">${esc(r.rot.toLowerCase())}</span>`:(r.op?'<span class="pos">operar</span>':'<span class="neg">ficar de fora</span>')} · ${esc(r.resumo)}${esc(tend)}</span><span class="t">${esc(r.mov)}</span></div>`}).join("");
 }
 function mostraDia(corte,hoje,E,dia){
   const c=D.filtros[E.k],op=E.nota>0;
+  const tipo=E.acima>=3?"CURVA":E.nota>0.01?"OPERAR":E.nota>=-0.02?"EMPATE":"FORA";
+  const T={CURVA:["Dia fora da curva",`Hoje está acima de todos os dias do histórico em ${E.acima} de 5 medidas (trades: ${E.vezes.toFixed(1)}× o maior). Não existe dia parecido para comparar: o filtro abaixo é o que foi melhor nos dias mais fortes já vistos. No histórico, começo forte não garantiu o resto do dia. Vá pequeno e calcule de novo no próximo horário.`],
+    OPERAR:["Dias parecidos foram bons",`O filtro abaixo foi positivo nos ${D.k} dias que começaram mais parecido com hoje.`],
+    EMPATE:["Dias parecidos: empate",`O melhor filtro empatou nos ${D.k} dias que começaram parecido com hoje. Se operar, vá pequeno.`],
+    FORA:["Dias parecidos foram ruins",`Nenhum filtro se salvou nos ${D.k} dias que começaram parecido com hoje. Abaixo, o menos ruim.`]}[tipo];
   $("saida").hidden=false;
-  $("ver").className="ver "+(op?"OPERAR":"FORA");
-  $("vv").textContent=op?"Dá para operar, com cuidado":"Dia para ficar de fora";
-  $("ve").textContent=op?`O filtro abaixo foi positivo nos ${D.k} dias que começaram mais parecido com hoje.`:`Nenhum filtro ficou positivo nos ${D.k} dias que começaram parecido com hoje. Abaixo, o menos ruim.`;
+  $("ver").className="ver "+tipo;
+  $("vv").textContent=T[0];
+  $("ve").textContent=T[1]+" Lembrete: essa leitura ainda não provou prever o dia (na simulação, cerca de −5% por entrada).";
   $("filt").innerHTML=linhasFiltro(c).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   const ev=E.n?E.s/E.n:0;
   $("fnum").innerHTML=[[E.n,"entradas nos dias parecidos"],[(E.n?E.a/E.n*100:0).toFixed(0)+"%","bateram +40%"],[(E.n?E.g/E.n*100:0).toFixed(0)+"%","despejaram"],[pct(ev),"resultado médio por entrada"]]
@@ -286,7 +293,7 @@ function mostraDia(corte,hoje,E,dia){
   $("term").innerHTML=D.feats.map((f,j)=>{const p=E.pctHoje[j];
     return `<tr><td>${esc(NOMES[f])}<div class="barra"><s></s><i style="left:calc(${(p*100).toFixed(0)}% - 2px)"></i></div></td><td class="n"><b>${esc(f==="vol"?hoje[f].toFixed(1):hoje[f])}</b><br><span class="st">normal ${esc(f==="vol"?E.med[j].toFixed(1):E.med[j])}</span></td></tr>`}).join("");
   const resumo=`${linhasFiltro(c)[0][1]}, ${c.hold}+ holders${c.mc<1e8?", MC até $"+c.mc+"K":""} (${pct(ev)})`;
-  HIST[dia]=HIST[dia]||{};HIST[dia][corte]={filtro:E.k,nota:E.nota,op,resumo,mov};
+  HIST[dia]=HIST[dia]||{};HIST[dia][corte]={filtro:E.k,nota:E.nota,op,tipo,rot:T[0],resumo,mov};
   for(const d of Object.keys(HIST).sort().slice(0,-10))delete HIST[d];
   try{localStorage.setItem("painel_dia",JSON.stringify(HIST))}catch(e){}
   desenhaLinha(dia);
