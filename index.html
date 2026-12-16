@@ -219,7 +219,7 @@ async function medidas(z,corte,st){
     L.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
     let c4=0,c8=0;
     for(let i=0;i<L.length;i++){const t=L[i][3],id=t-ts0,mc=mcDe(i);
-      if(t>=z&&t<b&&id>=0&&id<D.nova){m.trades++;m.vol+=L[i][4]}
+      if(t>=z&&t<b&&id>=0&&id<D.nova){if(L[i][4]>=(D.poeira||0))m.trades++;m.vol+=L[i][4]}
       if(!c4&&mc>=D.t1)c4=id<D.nova?t:-1;if(!c8&&mc>=D.t2)c8=id<D.nova?t:-1}
     if(c4>=z&&c4<b)m.p4++;if(c8>=z&&c8<b)m.p8++;
   };
@@ -258,7 +258,7 @@ function linhasFiltro(c){
     ["Volume 1h",c.vol>=1?`$${c.vol}K ou mais`:`$${c.vol*1000} ou mais`],["TXs 1h","20 ou mais"],["Dev holding","até 5%"],
     ["Gangue",c.lim?"só entrar se der LIMPO":"checar antes de entrar"]];
 }
-const NOMES={lanc:"Lançamentos",trades:"Trades em moedas novas",vol:"ETH negociado (moedas novas)",p4:"Moedas que passaram de MC 4 ETH",p8:"Moedas que passaram de MC 8 ETH"};
+const NOMES={lanc:"Lançamentos",trades:"Trades em moedas novas (sem poeira de robô)",vol:"ETH negociado (moedas novas)",p4:"Moedas que passaram de MC 4 ETH",p8:"Moedas que passaram de MC 8 ETH"};
 let HIST={};try{HIST=JSON.parse(localStorage.getItem("painel_dia")||"{}")}catch(e){}
 function desenhaLinha(dia){
   const L=HIST[dia]||{};const ks=Object.keys(L).map(Number).sort((x,y)=>x-y);
@@ -279,10 +279,10 @@ function mostraDia(corte,hoje,E,dia){
   $("saida").hidden=false;
   $("ver").className="ver "+tipo;
   $("vv").textContent=T[0];
-  $("ve").textContent=T[1]+" Lembrete: essa leitura ainda não provou prever o dia (na simulação, cerca de −5% por entrada).";
+  $("ve").textContent=T[1]+` Lembrete: essa leitura ainda não provou prever o dia (na simulação deste horário: ${pct((D.valid[String(corte)]||{}).ev||0)} por entrada).`;
   $("filt").innerHTML=linhasFiltro(c).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   const ev=E.n?E.s/E.n:0;
-  $("fnum").innerHTML=[[E.n,"entradas nos dias parecidos"],[(E.n?E.a/E.n*100:0).toFixed(0)+"%","bateram +40%"],[(E.n?E.g/E.n*100:0).toFixed(0)+"%","despejaram"],[pct(ev),"resultado médio por entrada"]]
+  $("fnum").innerHTML=[[E.n,`entradas nos ${D.k} dias parecidos (≈${(E.n/D.k).toFixed(0)} moedas por dia, do corte até 24h)`],[(E.n?E.a/E.n*100:0).toFixed(0)+"%","bateram +40%"],[(E.n?E.g/E.n*100:0).toFixed(0)+"%","despejaram"],[pct(ev),"resultado médio por entrada"]]
     .map(([v,t])=>`<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("");
   $("vizl").innerHTML=E.viz.map(i=>{const x=E.porDia.get(E.k+"_"+i);const d=new Date(D.dias[i]+"T12:00:00Z");
     return `<div class="lin"><span>${d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"UTC"})}</span><span>${x?`${x[0]} entradas · <span class="${x[1]>=0?"pos":"neg"}">${pct(x[1]/x[0])}</span>`:"nenhuma entrada"}</span></div>`}).join("")
