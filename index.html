@@ -68,13 +68,16 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:10px}
 
 <section id="pHoje">
   <div class="aviso" id="velho"></div>
+  <div class="card"><h2>Filtro fixo · Pons (todas) e long.xyz</h2><dl class="fl"><dt>Age</dt><dd>3 h ou mais</dd><dt>Market cap</dt><dd>$30K ou mais</dd><dt>Volume 1h</dt><dd>$2K ou mais</dd><dt>Holders</dt><dd>100 ou mais</dd><dt>Dev holding</dt><dd>até 5%</dd></dl>
+    <p class="ft">Medido em 22/12 com 14 dias (long.xyz: 8 dias), custo incluído: +4,9% por entrada até 17/12 e +0,7% de 18 a 22/12. É perto do empate, não lucro garantido. Quase não despeja: 2% caem pela metade em 1 h. Saída medida: +60% ou -35%, no máximo 3 h.</p>
+  </div>
   <button class="act pr" id="calc" type="button" style="width:100%">Calcular agora</button>
   <div class="prog" id="prog1"><i id="bar1"></i></div>
   <p class="st" id="st1"></p>
   <div id="saida" hidden>
     <div class="ver" id="ver"><div class="v" id="vv"></div><div class="e" id="ve"></div></div>
-    <div class="card"><h2>Filtro do dia (aba Trending)</h2><dl class="fl" id="filt"></dl>
-      <div class="nums" id="fnum"></div>
+    <div class="card"><h2>Filtro dos dias parecidos</h2><details id="fdet"><summary id="fsum"></summary><dl class="fl" id="filt"></dl>
+      <div class="nums" id="fnum"></div></details>
       <details><summary>Os 8 dias parecidos e como esse filtro foi em cada um</summary><div id="vizl"></div></details>
     </div>
     <div class="card"><h2>Termômetro · 00:00 até <span id="hc"></span></h2><div class="mov" id="mov"></div>
@@ -272,16 +275,17 @@ function desenhaLinha(dia){
 function mostraDia(corte,hoje,E,dia){
   const c=D.filtros[E.k],op=E.nota>0;
   const tipo=E.acima>=3?"CURVA":E.nota>0.01?"OPERAR":E.nota>=-0.02?"EMPATE":"FORA";
-  const T={CURVA:["Dia fora da curva",`Hoje está acima de todos os dias do histórico em ${E.acima} de 5 medidas (trades: ${E.vezes.toFixed(1)}× o maior). Não existe dia parecido para comparar: o filtro abaixo é o que foi melhor nos dias mais fortes já vistos. No histórico, começo forte não garantiu o resto do dia. Vá pequeno e calcule de novo no próximo horário.`],
-    OPERAR:["Dias parecidos foram bons",`O filtro abaixo foi positivo nos ${D.k} dias que começaram mais parecido com hoje.`],
+  const T={CURVA:["Dia fora da curva",`Hoje está acima de todos os dias do histórico em ${E.acima} de 5 medidas (trades: ${E.vezes.toFixed(1)}× o maior). Não existe dia parecido para comparar: o filtro dos dias parecidos é o que foi melhor nos dias mais fortes já vistos. No histórico, começo forte não garantiu o resto do dia. Vá pequeno e calcule de novo no próximo horário.`],
+    OPERAR:["Dias parecidos foram bons",`O filtro dos dias parecidos foi positivo nos ${D.k} dias que começaram mais parecido com hoje.`],
     EMPATE:["Dias parecidos: empate",`O melhor filtro empatou nos ${D.k} dias que começaram parecido com hoje. Se operar, vá pequeno.`],
-    FORA:["Dias parecidos foram ruins",`Nenhum filtro se salvou nos ${D.k} dias que começaram parecido com hoje. Abaixo, o menos ruim.`]}[tipo];
+    FORA:["Dias parecidos foram ruins",`Nenhum filtro se salvou nos ${D.k} dias que começaram parecido com hoje. O filtro dos dias parecidos é só o menos ruim.`]}[tipo];
   $("saida").hidden=false;
-  $("ver").className="ver "+tipo;
-  $("vv").textContent=T[0];
+  const fraco=tipo==="OPERAR"&&((D.valid[String(corte)]||{}).ev||0)<=0;$("ver").className="ver "+(fraco?"EMPATE":tipo);
+  $("vv").textContent=fraco?"Dias parecidos foram bons, mas não dá para confiar":T[0];
   $("ve").textContent=T[1]+` Lembrete: essa leitura ainda não provou prever o dia (na simulação deste horário: ${pct((D.valid[String(corte)]||{}).ev||0)} por entrada).`;
   $("filt").innerHTML=linhasFiltro(c).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
-  const ev=E.n?E.s/E.n:0;
+  const ev=E.n?E.s/E.n:0,usa=tipo==="OPERAR"&&((D.valid[String(corte)]||{}).ev||0)>0;
+  $("fdet").open=usa;$("fsum").textContent=usa?"Ver o filtro":`Não use hoje: esse jeito de escolher filtro perdeu dinheiro na simulação (${pct((D.valid[String(corte)]||{}).ev||0)} por entrada). Abrir só para consulta.`;
   $("fnum").innerHTML=[[E.n,`entradas nos ${D.k} dias parecidos (≈${(E.n/D.k).toFixed(0)} moedas por dia, do corte até 24h)`],[(E.n?E.a/E.n*100:0).toFixed(0)+"%","bateram +40%"],[(E.n?E.g/E.n*100:0).toFixed(0)+"%","despejaram"],[pct(ev),"resultado médio por entrada"]]
     .map(([v,t])=>`<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("");
   $("vizl").innerHTML=E.viz.map(i=>{const x=E.porDia.get(E.k+"_"+i);const d=new Date(D.dias[i]+"T12:00:00Z");
